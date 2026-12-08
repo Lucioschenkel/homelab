@@ -66,6 +66,8 @@ Adding an app means adding its manifests to `apps/base/<app>`, an overlay in `ap
 
 Every pull request and push to `main` runs the [Lint workflow](.github/workflows/lint.yml). It renders each path Flux applies with `kubectl kustomize`, then validates the output with [kubeconform](https://github.com/yannh/kubeconform) against the Kubernetes schemas and a pinned copy of the [CRDs catalog](https://github.com/datreeio/CRDs-catalog). The check needs no cluster access and no secrets.
 
+The same workflow runs [`tests/secrets-are-sealed.test.sh`](tests/secrets-are-sealed.test.sh). It renders the same paths and fails if any of them contains a plain Kubernetes `Secret`, which would publish its value in Git. Only `SealedSecret`s are allowed. To prove the check works, it also runs against a fixture with a plain Secret (`tests/fixtures/plain-secret`) and must flag it. Run it locally with `bash tests/secrets-are-sealed.test.sh`.
+
 To run the same check locally, with `kubectl` and `kubeconform` installed:
 
 ```sh
