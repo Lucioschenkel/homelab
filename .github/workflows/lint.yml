@@ -1,0 +1,51 @@
+name: Lint
+
+# Renders every Kustomize path Flux applies and validates the output against
+# Kubernetes and CRD JSON schemas. It needs no cluster access and no secrets.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  KUBECONFORM_VERSION: v0.8.0
+  # datreeio/CRDs-catalog, pinned to a commit so schema changes can't break CI unannounced.
+  CRD_SCHEMAS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+
+jobs:
+  kubeconform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install kubeconform
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kubeconform" && cd "$RUNNER_TEMP/kubeconform"
+          gh release download "$KUBECONFORM_VERSION" -R yannh/kubeconform \
+            -p kubeconform-linux-amd64.tar.gz -p CHECKSUMS
+          grep ' kubeconform-linux-amd64.tar.gz$' CHECKSUMS | sha256sum -c -
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP/kubeconform" >> "$GITHUB_PATH"
+
+      - name: Validate manifests
+        run: |
+          validate() {
+            # The CRDs that flux bootstrap generates are skipped: they are
+            # upstream files, and their schema isn't in the catalog.
+            kubeconform -strict -summary -output text \
+              -skip CustomResourceDefinition \
+              -schema-location default -schema-location "$CRD_SCHEMAS" "$@"
+          }
+          for path in clusters/apollo/flux-system infrastructure/controllers/apollo apps/apollo; do
+            echo "::group::$path"
+            kubectl kustomize "$path" | validate -
+            echo "::endgroup::"
+          done
+          # Flux reads these directly; there is no kustomization.yaml in clusters/apollo.
+          validate clusters/apollo/apps.yaml clusters/apollo/infrastructure.yaml
