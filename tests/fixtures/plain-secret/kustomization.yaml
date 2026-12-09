@@ -1,0 +1,6 @@
+# Test fixture: a plain Secret that tests/secrets-are-sealed.test.sh must reject.
+# It holds no data. Never point Flux at this directory.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - secret.yaml

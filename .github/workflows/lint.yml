@@ -49,3 +49,6 @@ jobs:
           done
           # Flux reads these directly; there is no kustomization.yaml in clusters/apollo.
           validate clusters/apollo/apps.yaml clusters/apollo/infrastructure.yaml
+
+      - name: Secrets are sealed
+        run: bash tests/secrets-are-sealed.test.sh
