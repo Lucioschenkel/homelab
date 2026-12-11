@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: renovate-container-env
+  namespace: renovate
+spec:
+  encryptedData:
+    RENOVATE_TOKEN: AgCLTGNQwb2BTyW4kEcZTkpE3NDrYALRRWklcVPH1YDJeSlO+SlYIdc5JrI9DWmGm/TzWNiShrzSl4EIhniDyidWhKmaaoDDt19zZaL4rmgF7aK9BJ1uVNwJZsAOhT8eBeF4vwK+yBK6xbjV0O0Ul8qCOUNefebcQpQvZPwGkw+kM7HT+C5Sb5yFjQ+/3u5pWQd07esix7c9w6dvVOUFJxwb2tu3iaLPcOUmF0URUhkvJFgYv2o08Vwa4aUWxg2QUhTtlwOneuQ/O0ld8Qxp7E8TmCnjOAnWWrKOmHQEG1NI/K/wPO1l3b89OEj05tj69TBn7/gzkcmKMD9dQ3qmMLG7EhLA5RK/efRRGHsp3TmFJDZgKViEnspnH3pdhdEnyNoYXB4cMaDXhXMstsVsKL7PgqSPAqrA77GEN+16NXcvhjcWWhXvtjmwZVdf7SonLWD1mRRHGjo/5wAN0NZvVRvOGzmS0uVPquvvTELEIq57Sjt0ZaxAVBrcnpIJiN/7l4pNxAOu5P2xzYSjOYk0kuXoN4WQ7YZaKJZpQrvdarZpdmGtaZpR6K+5SxwZcRZsDOum40COgydv05mGxG3YMmt7efhf68Riuh3JzvIrBSAVqJVVDTOQ526h4k83jfOJtFi3rjQ0JN7ZYnFGnEpinr67Rg+UjozQkrHQ6ARDoNyKUA5dbShTaWdAozEpU1RcuXu/EEhrh4vmuz700id8un+/Pyra8n7F8gcfyqbd6vs9xM1wM9edfpykCF6cFCG2dAm1sMOQxZwdJ0ey51G8P3qbdwu1A9lkPiu1t/+lcqHMiiZDZ3YlrkPqmjabDlA=
+  template:
+    metadata:
+      name: renovate-container-env
+      namespace: renovate
