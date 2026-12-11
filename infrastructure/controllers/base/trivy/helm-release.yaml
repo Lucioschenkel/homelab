@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trivy
+  namespace: trivy-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: trivy-operator
+      version: "0.39.0"
+      sourceRef:
+        kind: HelmRepository
+        name: trivy
+        namespace: trivy-system
+      interval: 12h
+  values:
+    trivy:
+      ignoreUnfixed: true
+      severity: CRITICAL,HIGH
+    operator:
+      scanJobsConcurrentLimit: 1
+      configAuditScannerEnabled: false
+      rbacAssessmentScannerEnabled: false
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace

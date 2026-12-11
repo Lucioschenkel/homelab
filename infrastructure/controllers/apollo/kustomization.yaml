@@ -4,3 +4,4 @@ resources:
   - cloudnative-pg
   - sealed-secrets
   - renovate
+  - trivy
