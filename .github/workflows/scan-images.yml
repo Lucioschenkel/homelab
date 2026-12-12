@@ -47,6 +47,6 @@ jobs:
           head=$(images ./head/head.json)
           affected_images=$(jq --null-input --argjson base "$base" --argjson head "$head" -c '$head - $base')
 
-          echo "affected_images=$affected_images" >> "$GITHUB_STEPSUMMARY"
+          echo "affected_images=$affected_images" >> "$GITHUB_STEP_SUMMARY"
           echo "affected_images=$affected_images" >> "$GITHUB_OUTPUT"
 
