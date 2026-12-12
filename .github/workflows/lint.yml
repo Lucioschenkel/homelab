@@ -86,6 +86,6 @@ jobs:
       - name: List affected images
         id: list-affected-images
         run: |
-          base=$(jq -c '.repositories.local.packageFiles[][].deps[] | select(.datasource == "docker" and .skipReason == null) | .replaceString ] | unique' ./base/base.json)
+          base=$(jq -c '[ .repositories.local.packageFiles[][].deps[] | select(.datasource == "docker" and .skipReason == null) | .replaceString ] | unique' ./base/base.json)
           affected_images=$(jq --argjson base "$base" -c '[ .repositories.local.packageFiles[][].deps[] | select(.datasource == "docker" and .skipReason == null) | .replaceString ] | unique - $base' head.json)
           echo "affected_images=$affected_images"
