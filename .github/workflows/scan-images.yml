@@ -1,0 +1,47 @@
+name: Scan images
+on:
+  pull_request:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      affected_images: ${{ steps.list-affected-images.outputs.affected_images }}
+    container:
+      image: renovate/renovate@sha256:17338ec30fbcd96e7f3bd49ce8160672a9dd1ddd7b3217dd5efdad3b718d53b4
+      options: >
+        --user=root
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: ./head
+
+      - name: Checkout PR base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: ./base
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Extract images (PR)
+        working-directory: ./head
+        run: |
+          renovate --platform=local --dry-run=extract --report-type=file --report-path=head.json
+
+      - name: Extract images (base)
+        working-directory: ./base
+        run: |
+          renovate --platform=local --dry-run=extract --report-type=file --report-path=base.json
+
+      - name: List affected images
+        id: list-affected-images
+        run: |
+          images() { jq -c '[ .repositories.local.packageFiles[][].deps[] | select(.datasource == "docker" and .skipReason == null) | .replaceString ] | unique' "$1"; }
+
+          base=$(images ./base/base.json)
+          head=$(images ./head/head.json)
+          affected_images=$(jq --null-input --argjson base "$base" --argjson head "$head" -c '$head - $base')
+
+          echo "affected_images=$affected_images" >> $GITHUB_OUTPUT
