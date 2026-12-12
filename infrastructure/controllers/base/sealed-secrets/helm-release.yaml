@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: sealed-secrets
-      version: ">=1.15.0-0"
+      version: "2.22.0"
 
       sourceRef:
         kind: HelmRepository
