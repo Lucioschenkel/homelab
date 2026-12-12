@@ -16,5 +16,5 @@ spec:
       interval: 12h
   install:
     crds: CreateReplace
-  update:
+  upgrade:
     crds: CreateReplace
