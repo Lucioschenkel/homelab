@@ -27,7 +27,7 @@ spec:
                 path: app.ini
       containers:
         - name: forgejo
-          image: codeberg.org/forgejo/forgejo:16.0.2-rootless
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless
           securityContext:
             allowPrivilegeEscalation: false
           volumeMounts:
