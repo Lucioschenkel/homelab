@@ -45,7 +45,12 @@ jobs:
           base=$(images ./base/base.json)
           head=$(images ./head/head.json)
 
-          jq --null-input -e --argjson head "$head" -c '$head | length > 0'
+          # An empty list means Renovate extracted nothing (e.g. an invalid
+          # renovate.json); treating that as "no new images" would pass the check.
+          if ! jq --null-input -e --argjson head "$head" '$head | length > 0' > /dev/null; then
+            echo "::error::Renovate found no images in the PR. Its config is probably invalid: check the 'Extract images (PR)' step's log."
+            exit 1
+          fi
 
           affected_images=$(jq --null-input --argjson base "$base" --argjson head "$head" -c '$head - $base')
 
@@ -74,8 +79,26 @@ jobs:
     name: Image Scan
     if: always()
     steps:
-      - name: Fail job
-        if: ${{ needs.discover.result != 'success' || (needs.scan.result != 'success' && needs.scan.result != 'skipped') }}
+      - name: Check results
+        env:
+          DISCOVER_RESULT: ${{ needs.discover.result }}
+          SCAN_RESULT: ${{ needs.scan.result }}
         run: |
-          echo "Image scanning failed for this PR. Check the results of the trivy image scanner run"
-          exit 1
+          echo "discover: $DISCOVER_RESULT"
+          echo "scan: $SCAN_RESULT"
+
+          if [ "$DISCOVER_RESULT" != "success" ]; then
+            echo "::error::Image discovery did not succeed ($DISCOVER_RESULT): check the discover job's log."
+            exit 1
+          fi
+
+          # Only success or skipped (no new images) pass; anything else, cancelled included, fails.
+          case "$SCAN_RESULT" in
+            success|skipped)
+              echo "No new images with fixable HIGH or CRITICAL vulnerabilities."
+              ;;
+            *)
+              echo "::error::Trivy scan did not pass ($SCAN_RESULT): check the scan jobs for the vulnerable images."
+              exit 1
+              ;;
+          esac
