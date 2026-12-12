@@ -72,7 +72,7 @@ jobs:
     if: always()
     steps:
       - name: Fail job
-        if: ${{ needs.discover.result != 'success' || (needs.scan.result != 'success' && needs.scan != 'skipped') }}
+        if: ${{ needs.discover.result != 'success' || (needs.scan.result != 'success' && needs.scan.result != 'skipped') }}
         run: |
           echo "Image scanning failed for this PR. Check the results of the trivy image scanner run"
           exit 1
